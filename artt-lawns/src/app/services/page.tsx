@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Services" };
+import ServicesTemplate from "@/templates/ServicesTemplate";
+
+export const metadata: Metadata = {
+  title: "Services",
+  description: "Explore ARTT lawn and garden maintenance services, see what to include in your enquiry and request a prospective quote.",
+};
 export default function Page() {
- return <section className="page-copy"><h1>Services</h1><p>Service details will be added here.</p></section>;
+  return <ServicesTemplate />;
 }
 
