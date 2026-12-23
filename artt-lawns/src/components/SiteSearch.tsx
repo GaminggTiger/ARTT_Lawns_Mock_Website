@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 const pages = [
   { href: "/", title: "Home", description: "About ARTT Lawns and Garden Maintenance, our story, team and business information. Before and after job gallery. Get a quote." },
   { href: "/contact", title: "Contact", description: "Contact details will be added here." },
-  { href: "/services", title: "Services", description: "Lawns and garden maintenance. Service details will be added here." },
+  { href: "/services", title: "Services", description: "Lawn maintenance and garden maintenance. Explore services, describe your outdoor space and request a prospective quote." },
 ];
 
 export default function SiteSearch() {

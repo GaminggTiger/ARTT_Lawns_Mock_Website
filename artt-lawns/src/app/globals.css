@@ -51,6 +51,31 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 @media (prefers-reduced-motion: reduce) { .job-slide { transition: none; } }
 
 /* Garden business homepage */
+.services-overview { padding: 3rem 0; border-top: 1px solid #dce2d3; scroll-margin-top: 2rem; }
+.services-detail-list { display: grid; gap: 1.5rem; }
+.services-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; padding: 2rem; background: white; border: 1px solid #dce2d3; border-radius: 8px; scroll-margin-top: 2rem; }
+.services-detail h3 { font-family: Georgia, serif; font-size: 1.9rem; font-weight: 400; margin: .75rem 0 1rem; }
+.services-detail p, .services-detail li, .services-unsure p, .services-steps p { color: #62705f; font-size: .9rem; line-height: 1.8; }
+.services-detail p { margin-bottom: 0; }
+.services-checklist { border-left: 1px solid #dce2d3; padding-left: 2rem; }
+.services-checklist h4 { font-size: .85rem; margin: 0 0 1rem; font-weight: 600; }
+.services-checklist ul { padding-left: 1.2rem; margin: 0; }
+.services-checklist li { padding-left: .25rem; margin-bottom: .6rem; }
+.services-checklist li::marker { color: #608044; }
+.services-unsure { padding: 1.5rem 2rem; margin-top: 1.5rem; border-radius: 8px; background: #eaf0e1; }
+.services-unsure h3 { font-size: 1.1rem; font-weight: 500; margin: 0 0 .75rem; }
+.services-unsure p { max-width: 800px; margin: 0; }
+.services-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; list-style: none; padding: 0; margin: 0; }
+.services-steps li { padding-top: 1.25rem; border-top: 2px solid #a6b992; }
+.services-steps h3 { font-size: 1.2rem; font-weight: 500; margin: 1rem 0 .75rem; }
+.services-page .garden-section-heading > a { flex-shrink: 0; }
+@media (max-width: 767px) {
+  .services-overview { padding: 2.5rem 0; }
+  .services-detail, .services-steps { grid-template-columns: 1fr; gap: 1.5rem; }
+  .services-detail { padding: 1.5rem; }
+  .services-checklist { padding: 1.25rem 0 0; border-left: 0; border-top: 1px solid #dce2d3; }
+  .services-unsure { padding: 1.5rem; }
+}
 .admin-dashboard { max-width: 1000px; margin: auto; padding: 3rem 0; }
 .admin-heading, .admin-enquiry header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
 .admin-heading h1 { font-family: Georgia, serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 400; margin: 0 0 1rem; }

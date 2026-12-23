@@ -1,76 +1,60 @@
-# ARTT Lawns — Next.js migration
+# ARTT Lawns application
 
-The original PHP mock website migrated to Next.js App Router, React and TypeScript. The original PHP project remains in the parent folder for reference. Run npm commands from this folder.
+A Next.js App Router application for ARTT Lawns and Garden Maintenance, built as a mock website with the business owner's permission.
 
-## Run locally
+## Features
+
+- Responsive homepage with a short business introduction, services overview and before-and-after gallery.
+- Services page and a homepage quote request form.
+- SQLite lead storage, including status tracking and private admin notes.
+- Admin sign-in, search, status filters and contact links.
+- Business-logo favicon and redirects for the previous page addresses.
+
+The Contact page remains a placeholder. Quote requests do not send email, calculate prices, take payments or confirm bookings.
+
+## Local setup
+
+Requires Node.js **24.14 or later** and npm. Run from this directory:
 
 ```powershell
-cd artt-lawns
-npm install
+npm ci
+Copy-Item .env.example .env.local
+```
+
+On an existing checkout, preserve your current `.env.local` instead of copying over it. Set `ADMIN_QUOTE_TOKEN` to a private random key of at least 32 characters.
+
+```powershell
+npm run db:setup
 npm run dev
 ```
 
-If already in `artt-lawns`, skip the `cd` command. Open http://localhost:3000.
+Visit http://localhost:3000 and sign in at http://localhost:3000/admin using the configured key. See [setup](docs/setup.md) for environment variables and storage paths.
 
-## Production checks
+## Commands
 
-```powershell
-npm run build
-npm start
-```
-
-## File mapping
-
-| Original | Next.js |
+| Command | Purpose |
 | --- | --- |
-| `index.php` | `src/app/page.tsx` |
-| `about.php` | `src/app/about/page.tsx` |
-| `contact.php` | `src/app/contact/page.tsx` |
-| `services.php` | `src/app/services/page.tsx` |
-| `inc/header.inc` | `src/app/layout.tsx` |
-| `inc/nav.inc` | `src/components/Navigation.tsx` |
-| `inc/footer.inc` | `src/components/Footer.tsx` |
-| `css/style.css` | `src/app/globals.css` |
-| Bootstrap carousel behaviour | `src/components/JobCarousel.tsx` |
-| `images/*` | `public/images/*` |
+| `npm ci` | Install the dependency versions in the lockfile |
+| `npm run dev` | Start development with live reload |
+| `npm run build` | Compile the production app and check TypeScript |
+| `npm start` | Serve a completed production build |
+| `npm run lint` | Run the configured ESLint checks |
+| `npm run db:setup` | Initialize SQLite and run the legacy import |
+| `npm run db:seed` | Add six labelled fictional enquiries without duplicates |
+| `node scripts/test-database.mjs` | Test database migration and persistence |
+| `node scripts/test-quotes.mjs` | Test quote/admin APIs against a production build |
 
-The shared layout replaces PHP includes. React and responsive CSS replace Bootstrap's navbar and carousel JavaScript; Bootstrap CDN scripts are no longer needed. Carousels automatically switch every five seconds and have manual controls and a pause button. Automatic animation is disabled for reduced-motion preferences.
+Run `npm run build` before the API test. There is no `npm test` script.
 
-The original About, Contact and Services pages had no content; these routes contain labelled placeholders. The original search pointed to a nonexistent `search.php`; `/search` now searches the available page titles and descriptions locally. Old `.php` URLs redirect to their new routes, retaining query strings.
+## Documentation
 
-`js/main.js` and `inc/db_connect.inc` were empty, so there was no JavaScript logic or database connection to migrate.
+Start at the [documentation index](docs/README.md). For the most common tasks:
 
-## Quote requests
+- [Install and configure](docs/setup.md)
+- [Edit pages, templates and styling](docs/development.md)
+- [Use the admin dashboard](docs/admin.md)
+- [Manage and back up the database](docs/database.md)
+- [Deploy and operate the app](docs/deployment.md)
+- [Fix common problems](docs/troubleshooting.md)
 
-The homepage form collects name, email, phone, suburb/postcode, service, job details and permission to contact the customer. The hero button jumps to the form. Requests are saved in a SQLite `leads` table in `data/leads.sqlite`, outside the public directory and excluded from Git. The admin dashboard reads and updates the same database.
-
-### Database setup
-
-Use Node.js 24.14 or later. From `artt-lawns`, run `npm run db:setup` to create the database/schema and import legacy JSON enquiries. The application also initializes the database automatically on its first read/write. No separate database service or additional npm dependencies are needed. This uses Node's built-in `node:sqlite`, which is experimental in Node 24 and prints a warning.
-
-Set `LEADS_DATABASE_PATH` in `.env.local` only if you want another file location; the default is `data/leads.sqlite`. Keep it on a persistent local disk, outside `public`. `QUOTE_STORAGE_DIR` now controls only the legacy JSON import directory. The one-time transactional import preserves IDs, statuses, private notes and dates, leaves original files untouched and avoids duplicate imports. Invalid legacy data aborts the migration rather than partially importing it.
-
-The table stores contact details, service, job description, status, private notes, creation and update timestamps. Writes use SQL parameters, status constraints and atomic database updates. SQLite uses WAL mode; use a SQLite-aware backup or stop the application before copying the database and any associated WAL files.
-
-Before accepting requests:
-
-1. Copy `.env.example` to `.env.local`.
-2. Set `ADMIN_QUOTE_TOKEN` to a random private key of at least 32 characters. A password manager can generate this. Never prefix it with `NEXT_PUBLIC_` or share it with customers.
-3. Restart the Next.js server.
-4. Visit `/admin` and sign in with that key. The key is cleared from the form after sign-in; an HTTP-only, SameSite=Strict cookie keeps the session active for eight hours. Use **Sign out** when finished. The old `/admin/quotes` address redirects to the dashboard.
-
-The dashboard provides enquiry counts, status filters, customer/job search, refresh, email/phone links, and private notes. Set an enquiry to New, Contacted, Quoted, Completed or Archived and click **Save changes**. These changes persist alongside the quote record; existing records default to New. Archiving retains customer details rather than deleting them.
-
-All quote reads and updates require server-side authorization. Updates and session changes check request origin. Login attempts have a basic per-process limit. Sessions are signed using the existing admin key; changing that key invalidates all sessions. Logout revocation and login throttling are held in server memory, so this remains a single-server prototype. A restart resets those protections; use a shared session store and established account authentication before a public multi-instance deployment.
-
-If the key is missing or too short, submissions are disabled and display an error rather than claiming to save a request. The admin view shows newest requests first and email links for replying manually. It does not send emails, generate prices or confirm bookings.
-
-This database is for local development or a single Node.js server with a persistent writable disk. Back up and restrict access to customer records. Before deploying to serverless/ephemeral hosting or multiple servers, use a shared hosted database such as PostgreSQL; the local SQLite file will not provide shared persistent storage there. Add production authentication and rate limiting/spam protection. Use HTTPS for deployed admin access.
-
-After building, run `node scripts/test-quotes.mjs` for isolated API checks using temporary customer records. This checks validation, consent, same-origin submission, the spam field, disk storage, cookie sign-in, protected retrieval/updates, status and note persistence, and sign-out.
-
-Run `node scripts/test-database.mjs` to verify legacy imports, duplicate prevention, persistence after reopening, preservation of original JSON files and SQLite integrity. Both tests use isolated temporary databases.
-
-All original images are copied, including images not currently displayed. Starter SVGs are unused.
-
-This is a mock website made with the business owner's permission.
+All application npm commands must run from `artt-lawns`, not its parent folder. Never commit real access keys, customer records, database backups, `node_modules` or `.next`.
